@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pyodide Separate File Example</title>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.24.0/full/pyodide.js"></script>
+</head>
+<body>
+    <h1>Sum of N numbers using Pyodide </h1>
+    <input type="number" id="num" placeholder="Enter a number">
+    <button onclick="calculateNSum()">Calculate</button>
+    <p id="result"></p>
+
+    <script>
+        // let pyodide = loadPyodide();
+        let pyodide
+        async function calculateNSum() {
+            let num = document.getElementById("num").value;
+            
+            if (!num) {
+                alert("Please enter a number!");
+                return;
+            }
+            pyodide = await loadPyodide();
+            // let pyodide = await pyodideReadyPromise;
+
+            let response = await fetch('test.py');
+            let pythonCode = await response.text();
+
+            await pyodide.runPythonAsync(pythonCode);
+
+            let result = pyodide.runPython(`nSum(${num})`);
+
+            document.getElementById("result").innerText = "Sum of n terms: " + result;
+        }
+    </script>
+</body>
+</html>

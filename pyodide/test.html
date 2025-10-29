@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pyodide Showcase</title>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.24.0/full/pyodide.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    button { margin: 5px; padding: 8px 15px; border-radius: 6px; }
+    pre { background: #f0f0f0; padding: 10px; border-radius: 6px; }
+    #plot { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h1>🚀 Pyodide Showcase</h1>
+  <p>Running Python directly in the browser with Pyodide!</p>
+
+  <button onclick="runFibonacci()">▶ Fibonacci</button>
+  <button onclick="runNumpy()">▶ NumPy Matrix Multiply</button>
+  <button onclick="runPandas()">▶ pandas Filtering</button>
+  <button onclick="runMatplotlib()">▶ Matplotlib Plot</button>
+  <button onclick="runLimitations()">▶ Show Limitations</button>
+
+  <h2>Output</h2>
+  <pre id="output"></pre>
+  <div id="plot"></div>
+
+  <script>
+    let pyodideReadyPromise = (async () => {
+      let pyodide = await loadPyodide();
+      await pyodide.loadPackage(["numpy", "pandas", "matplotlib"]);
+      return pyodide;
+    })();
+
+    async function runFibonacci() {
+      let pyodide = await pyodideReadyPromise;
+      let code = `
+def fibonacci(n):
+    if n <= 0: return []
+    elif n == 1: return [0]
+    elif n == 2: return [0, 1]
+    fib = [0, 1]
+    for i in range(2, n):
+        fib.append(fib[i-1] + fib[i-2])
+    return fib
+
+fibonacci(10)
+      `;
+      let result = await pyodide.runPythonAsync(code);
+      document.getElementById("output").innerText = "Fibonacci(10): " + result;
+      document.getElementById("plot").innerHTML = "";
+    }
+
+    async function runNumpy() {
+      let pyodide = await pyodideReadyPromise;
+      let code = `
+import numpy as np
+a = np.random.rand(200, 200)
+b = np.random.rand(200, 200)
+c = a @ b
+c.mean()
+      `;
+      let result = await pyodide.runPythonAsync(code);
+      document.getElementById("output").innerText = "Mean of 200x200 matrix multiply: " + result;
+      document.getElementById("plot").innerHTML = "";
+    }
+
+    async function runPandas() {
+      let pyodide = await pyodideReadyPromise;
+      let code = `
+import pandas as pd
+from io import StringIO
+
+csv = """name,age
+Alice,25
+Bob,30
+Charlie,35
+David,28
+"""
+df = pd.read_csv(StringIO(csv))
+df[df['age'] > 28]
+      `;
+      let result = await pyodide.runPythonAsync(code);
+      document.getElementById("output").innerText = "pandas result:\n" + result.toString();
+      document.getElementById("plot").innerHTML = "";
+    }
+
+    async function runMatplotlib() {
+      let pyodide = await pyodideReadyPromise;
+      let code = `
+import matplotlib.pyplot as plt
+import numpy as np
+
+x = np.linspace(0, 10, 100)
+y = np.sin(x)
+
+plt.plot(x, y)
+plt.title("Sine Wave")
+import io, base64
+buf = io.BytesIO()
+plt.savefig(buf, format='png')
+buf.seek(0)
+import base64
+"data:image/png;base64," + base64.b64encode(buf.read()).decode('utf-8')
+      `;
+      let imgData = await pyodide.runPythonAsync(code);
+      document.getElementById("output").innerText = "Matplotlib sine wave generated!";
+      document.getElementById("plot").innerHTML = `<img src="${imgData}" alt="Plot"/>`;
+    }
+
+    async function runLimitations() {
+      let text = `
+⚠️ Pyodide Limitations:
+1. Large download size (~7–10 MB compressed, ~60 MB unpacked).
+2. Slower than native JS/WebAssembly for heavy tasks.
+3. Not all Python packages work (C extensions unsupported unless pre-compiled).
+4. No direct filesystem or OS/network access.
+5. Memory usage can be high for large datasets.
+
+👉 Best suited for: Education, data science demos, small ML models, dashboards.
+      `;
+      document.getElementById("output").innerText = text;
+      document.getElementById("plot").innerHTML = "";
+    }
+  </script>
+</body>
+</html>

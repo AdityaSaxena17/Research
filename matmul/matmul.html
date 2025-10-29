@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en-us">
+<head>
+  <meta charset="utf-8">
+  <title>Matrix Multiply Benchmark (WASM)</title>
+  <style>
+    body { font-family: Arial; margin: 20px; background: #f4f4f4; }
+    #controls { margin-bottom: 15px; }
+    #output { width: 100%; height: 250px; background: #000; color: #0f0;
+              font-family: monospace; padding: 10px; overflow-y: scroll; }
+    label { margin-right: 10px; }
+    button { margin-left: 10px; }
+  </style>
+</head>
+<body>
+
+  <h2>Matrix Multiplication Benchmark (WASM)</h2>
+
+  <div id="controls">
+    <label>
+      Size N:
+      <input id="size" type="number" value="128" min="128" max="2048" step="128">
+    </label>
+    <label>
+      Runs:
+      <input id="runs" type="number" value="3" min="1" max="10">
+    </label>
+    <button onclick="runMatmul()">Run</button>
+  </div>
+
+  <pre id="output"></pre>
+
+  <script>
+    // Module config for Emscripten
+    var Module = {
+      arguments: ["128", "3"], // default
+      print: function() {
+        var text = Array.prototype.slice.call(arguments).join(" ");
+        console.log(text);
+        var outputElement = document.getElementById("output");
+        if (outputElement) {
+          outputElement.textContent += text + "\n";
+          outputElement.scrollTop = outputElement.scrollHeight;
+        }
+      }
+    };
+
+    function runMatmul() {
+      let N = document.getElementById("size").value;
+      let R = document.getElementById("runs").value;
+      Module.arguments = [N, R];
+      document.getElementById("output").textContent = 
+        `Running with N=${N}, runs=${R}...\n`;
+      // Restart program
+      Module.run();
+    }
+  </script>
+
+  <!-- Load the JS glue code produced by emcc -->
+  <script async src="matmul.js"></script>
+</body>
+</html>
